@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sito Man Boy</string>
+    <string name="titulo_app">Sito Man Boy</string>
+
+    <string name="title_activity_crear_repuesto">Create Part</string>
+    <string name="title_activity_crear_sucursal">Create Branch</string>
+    <string name="title_activity_seleccion_sucursal">Select Branch</string>
+    <string name="title_activity_gestion_sucursal">Branch Management</string>
+    <string name="title_activity_buscar">Search Stock</string>
+
+    <string name="btn_crear_repuesto">Create Part</string>
+    <string name="btn_crear_sucursal">Create Branch</string>
+    <string name="btn_ingresar_stock">Add Stock to Branch</string>
+    <string name="btn_buscar_stock">Search Stock</string>
+
+    <string name="lbl_nombre">Name</string>
+    <string name="lbl_serie">Series ID</string>
+    <string name="lbl_cantidad">Quantity</string>
+    <string name="lbl_sucursal">Branch:</string>
+    <string name="btn_agregar">Add</string>
+    <string name="btn_eliminar">Delete</string>
+</resources>

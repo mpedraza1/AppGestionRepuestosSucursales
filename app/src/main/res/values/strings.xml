@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">Sito Man Boy</string>
+    <string name="titulo_app">Sito Man Boy</string>
+
+    <string name="title_activity_crear_repuesto">Crear Repuesto</string>
+    <string name="title_activity_crear_sucursal">Crear Sucursal</string>
+    <string name="title_activity_seleccion_sucursal">Seleccionar Sucursal</string>
+    <string name="title_activity_gestion_sucursal">Gestión de Sucursal</string>
+    <string name="title_activity_buscar">Buscar Stock</string>
+
+    <string name="btn_crear_repuesto">Crear Repuesto</string>
+    <string name="btn_crear_sucursal">Crear Sucursal</string>
+    <string name="btn_ingresar_stock">Ingresar producto a sucursal</string>
+    <string name="btn_buscar_stock">Buscar Stock de Repuestos</string>
+
+    <string name="lbl_nombre">Nombre</string>
+    <string name="lbl_serie">Serie</string>
+    <string name="lbl_cantidad">Cantidad</string>
+    <string name="lbl_sucursal">Sucursal:</string>
+    <string name="btn_agregar">Agregar</string>
+    <string name="btn_eliminar">Eliminar</string>
+</resources>
