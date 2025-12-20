@@ -29,7 +29,7 @@ fun FormularioSucursal(alGuardar: () -> Unit) {
     var direccion by remember { mutableStateOf("") }
     val contexto = LocalContext.current
 
-    Column(modifier = Modifier.padding(16.dp)) {
+    Column(modifier = Modifier.padding(50.dp)) {
         Text("Nueva Sucursal", style = MaterialTheme.typography.titleLarge)
 
         TextField(value = codigo, onValueChange = { codigo = it }, label = { Text("Código") })

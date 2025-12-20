@@ -28,7 +28,7 @@ fun FormularioRepuesto(alGuardar: () -> Unit) {
     var desc by remember { mutableStateOf("") }
     val contexto = LocalContext.current
 
-    Column(modifier = Modifier.padding(16.dp)) {
+    Column(modifier = Modifier.padding(50.dp)) {
         Text("Nuevo Repuesto", style = MaterialTheme.typography.titleLarge)
 
         TextField(value = serie, onValueChange = { serie = it }, label = { Text("Serie") })

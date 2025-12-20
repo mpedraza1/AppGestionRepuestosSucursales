@@ -1,0 +1,16 @@
+toml
+[versions]
+# ... other versions
+firebaseBom = "34.7.0" // Use the latest BoM version
+firebaseDatabase = "22.0.1" // This can be removed if using BoM correctly
+
+[libraries]
+# ... other libraries
+firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
+firebase-database = { group = "com.google.firebase", name = "firebase-database" } # No -ktx and no version
+
+# You can now remove the old -ktx dependency
+# firebase-database-ktx = { group = "com.google.firebase", name = "firebase-database-ktx", version.ref = "firebaseDatabaseKtx" }
+
+[plugins]
+# ...

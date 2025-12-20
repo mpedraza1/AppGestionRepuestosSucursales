@@ -11,6 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.sp
 
 class BuscarActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -26,7 +27,7 @@ fun PantallaBuscar() {
 
     Column(
         modifier = Modifier
-            .padding(16.dp)
+            .padding(50.dp)
             .verticalScroll(rememberScrollState())
     ) {
         Text("Buscador de Stock", style = MaterialTheme.typography.titleLarge)
@@ -45,19 +46,21 @@ fun PantallaBuscar() {
                 // Recorremos TODAS las sucursales
                 for (suc in Repositorio.sucursales) {
                     // Filtramos los repuestos de esa sucursal
-                    val encontrados = suc.obtenerRepuestos().filter {
-                        it.serie.contains(query.trim(), ignoreCase = true) ||
-                                it.descripcion.contains(query.trim(), ignoreCase = true)
-                        it.serie.contains(
-                            query,
-                            ignoreCase = true
-                        ) || it.descripcion.contains(query, ignoreCase = true)
+                    val encontrados = suc.obtenerRepuestos().filter { repuesto ->
+                        // Truco: (variable ?: "") convierte null en texto vacío para poder buscar
+
+                        val serieSegura = repuesto.serie ?: ""
+                        val descripcionSegura = repuesto.descripcion ?: ""
+                        val busqueda = query.trim()
+
+                        serieSegura.contains(busqueda, ignoreCase = true) ||
+                                descripcionSegura.contains(busqueda, ignoreCase = true)
                     }
 
                     if (encontrados.isNotEmpty()) {
                         sb.append("📍 ${suc.nombre}:\n")
                         encontrados.forEach { r ->
-                            sb.append("   - ${r.descripcion} (Serie: ${r.serie}) -> Stock: ${r.stock}\n")
+                            sb.append("   - ${r.descripcion} (Serie: ${r.serie}) --> Stock: ${r.stock}\n")
                         }
                         sb.append("\n")
                     }
@@ -69,6 +72,8 @@ fun PantallaBuscar() {
                 .padding(vertical = 8.dp)
         ) { Text("Buscar") }
 
-        Text(resultadoTexto)
+        Text(resultadoTexto,
+            style = MaterialTheme.typography.bodyLarge, // Usa la configuración estándar del tema
+            modifier = Modifier.padding(top = 16.dp))
     }
 }

@@ -56,7 +56,7 @@ fun PantallaGestion(
         viewModel.toastMostrado()
     }
 
-    Column(modifier = Modifier.padding(16.dp)) {
+    Column(modifier = Modifier.padding(50.dp)) {
         Text(
             text = "${stringResource(R.string.lbl_sucursal)} ${sucursal.nombre}",
             style = MaterialTheme.typography.headlineSmall

@@ -18,7 +18,7 @@ class SeleccionSucursalActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             val contexto = LocalContext.current
-            Column(modifier = Modifier.padding(16.dp)) {
+            Column(modifier = Modifier.padding(50.dp)) {
                 Text("Seleccione una Sucursal", style = MaterialTheme.typography.titleLarge)
 
                 // Lista de sucursales existentes
@@ -27,7 +27,7 @@ class SeleccionSucursalActivity : ComponentActivity() {
                         Button(
                             onClick = {
                                 val intent = Intent(contexto, GestionSucursalActivity::class.java)
-                                // CUMPLIMOS CON EL REQUISITO DEL PROFESOR:
+
                                 // Enviamos el objeto completo implementando Serializable
                                 intent.putExtra("SUCURSAL_EXTRA", sucursal)
                                 contexto.startActivity(intent)
@@ -36,7 +36,7 @@ class SeleccionSucursalActivity : ComponentActivity() {
                                 .fillMaxWidth()
                                 .padding(vertical = 4.dp)
                         ) {
-                            Text(sucursal.nombre)
+                            Text(text = sucursal.nombre ?: "Sin nombre")
                         }
                     }
                 }
