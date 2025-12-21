@@ -5,36 +5,43 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
-// IMPORTANTE: Esta es la librería que da problemas si no se hace el Sync del Gradle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 class GestionSucursalActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Recuperamos el objeto serializable (tu requerimiento del profesor)
-        val sucursalSerializada = intent.getSerializableExtra("SUCURSAL_EXTRA") as? Sucursal
-
-        // Buscamos la referencia real en el repositorio
-        val sucursalReal = Repositorio.sucursales.find { it.codigo == sucursalSerializada?.codigo }
+        // 1. Recuperamos la sucursal que nos mandó la pantalla anterior
+        val sucursalIntent = intent.getSerializableExtra("SUCURSAL_EXTRA") as? Sucursal
 
         setContent {
+            // 2. Iniciamos el ViewModel para tener acceso a las funciones de guardar
+            val viewModel: GestionSucursalViewModel = viewModel()
+
+            // 3. Buscamos la versión "viva" de la sucursal en la lista de Firebase
+            // Esto asegura que si editamos algo, se actualice en la lista general
+            val sucursalViva = viewModel.listaSucursales.find { it.codigo == sucursalIntent?.codigo }
+
+            // Si todavía no carga la lista de Firebase, usamos la del Intent temporalmente
+            val sucursalParaMostrar = sucursalViva ?: sucursalIntent
+
             Surface(
                 modifier = Modifier.fillMaxSize(),
                 color = MaterialTheme.colorScheme.background
             ) {
-                if (sucursalReal != null) {
-                    // Llamamos a la pantalla. La magia del viewModel ocurre dentro.
-                    PantallaGestion(sucursalReal)
+                if (sucursalParaMostrar != null) {
+                    PantallaGestion(sucursalParaMostrar, viewModel)
                 } else {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
-                        Text("Error: No se pudo cargar la sucursal.")
+                    Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
+                        Text("Error: No se seleccionó ninguna sucursal.")
                     }
                 }
             }
@@ -45,46 +52,70 @@ class GestionSucursalActivity : ComponentActivity() {
 @Composable
 fun PantallaGestion(
     sucursal: Sucursal,
-    // Aquí se inyecta el ViewModel automáticamente
-    viewModel: GestionSucursalViewModel = viewModel()
+    viewModel: GestionSucursalViewModel
 ) {
     val contexto = LocalContext.current
 
-    // Observamos los mensajes del ViewModel
+    // Listener para los mensajes (ej: "Stock Agregado")
     if (viewModel.mensajeToast != null) {
         Toast.makeText(contexto, viewModel.mensajeToast, Toast.LENGTH_SHORT).show()
         viewModel.toastMostrado()
     }
 
-    Column(modifier = Modifier.padding(50.dp)) {
+    Column(
+        modifier = Modifier
+            .padding(40.dp)
+            .verticalScroll(rememberScrollState()) // Scroll por si el teclado tapa botones
+    ) {
         Text(
-            text = "${stringResource(R.string.lbl_sucursal)} ${sucursal.nombre}",
-            style = MaterialTheme.typography.headlineSmall
+            text = "Gestionando: ${sucursal.nombre}",
+            style = MaterialTheme.typography.headlineSmall,
+            color = MaterialTheme.colorScheme.primary
         )
 
-        TextField(
+        Spacer(modifier = Modifier.height(40.dp))
+
+        // Campos de Texto vinculados al ViewModel
+        OutlinedTextField(
             value = viewModel.serie,
             onValueChange = { viewModel.serie = it },
-            label = { Text(stringResource(R.string.lbl_serie)) }
+            label = { Text("Serie del Repuesto") },
+            modifier = Modifier.fillMaxWidth()
         )
 
-        TextField(
+        Spacer(modifier = Modifier.height(8.dp))
+
+        OutlinedTextField(
             value = viewModel.cantidad,
             onValueChange = { viewModel.cantidad = it },
-            label = { Text(stringResource(R.string.lbl_cantidad)) }
+            label = { Text("Cantidad") },
+            modifier = Modifier.fillMaxWidth()
         )
 
-        Row(modifier = Modifier.padding(top = 16.dp)) {
-            Button(onClick = { viewModel.agregarStock(sucursal) }) { Text(stringResource(R.string.btn_agregar)) }
-            Spacer(modifier = Modifier.width(8.dp))
-            // Botón CORREGIR / ACTUALIZAR
-            Button(onClick = {
-                viewModel.actualizarStockManual(sucursal) }) { Text("Modificar") }
-            Spacer(modifier = Modifier.width(8.dp))
-            Button(onClick = { viewModel.eliminarStock(sucursal) },
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) {
-                Text(stringResource(R.string.btn_eliminar))
+        Spacer(modifier = Modifier.height(24.dp))
+
+        // Botones de Acción
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Button(onClick = { viewModel.agregarStock(sucursal) }) {
+                Text("Agregar")
             }
+
+            OutlinedButton(onClick = { viewModel.actualizarStockManual(sucursal) }) {
+                Text("Modificar")
+            }
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Button(
+            onClick = { viewModel.eliminarStock(sucursal) },
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Eliminar Repuesto")
         }
     }
 }

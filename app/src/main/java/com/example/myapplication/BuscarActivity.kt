@@ -10,8 +10,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel // Asegúrate de tener esta importación
 
 class BuscarActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -22,15 +21,20 @@ class BuscarActivity : ComponentActivity() {
 
 @Composable
 fun PantallaBuscar() {
+    // 1. Instanciamos el ViewModel que creamos con la lógica de Firebase
+    val viewModel: GestionSucursalViewModel = viewModel()
+
     var query by remember { mutableStateOf("") }
     var resultadoTexto by remember { mutableStateOf("") }
 
     Column(
         modifier = Modifier
-            .padding(50.dp)
+            .padding(40.dp) // Reducido un poco para mejor visibilidad
             .verticalScroll(rememberScrollState())
     ) {
         Text("Buscador de Stock", style = MaterialTheme.typography.titleLarge)
+
+        Spacer(modifier = Modifier.height(16.dp))
 
         TextField(
             value = query,
@@ -41,39 +45,55 @@ fun PantallaBuscar() {
 
         Button(
             onClick = {
-                // LÓGICA DE BÚSQUEDA
                 val sb = StringBuilder()
-                // Recorremos TODAS las sucursales
-                for (suc in Repositorio.sucursales) {
-                    // Filtramos los repuestos de esa sucursal
-                    val encontrados = suc.obtenerRepuestos().filter { repuesto ->
-                        // Truco: (variable ?: "") convierte null en texto vacío para poder buscar
 
+                // 2. CAMBIO CLAVE: Ahora recorremos la lista del ViewModel (Firebase)
+                // Usamos la lista que ya se está llenando en el 'init' del ViewModel
+                for (suc in viewModel.listaSucursales) {
+
+                    val encontrados = suc.getListaRepuestos().filter { repuesto ->
                         val serieSegura = repuesto.serie ?: ""
                         val descripcionSegura = repuesto.descripcion ?: ""
                         val busqueda = query.trim()
 
-                        serieSegura.contains(busqueda, ignoreCase = true) ||
+                        // Evitamos errores si la búsqueda está vacía
+                        if (busqueda.isEmpty()) false
+                        else serieSegura.contains(busqueda, ignoreCase = true) ||
                                 descripcionSegura.contains(busqueda, ignoreCase = true)
                     }
 
                     if (encontrados.isNotEmpty()) {
-                        sb.append("📍 ${suc.nombre}:\n")
+                        sb.append("📍 ${suc.nombre ?: "Sucursal sin nombre"}:\n")
                         encontrados.forEach { r ->
-                            sb.append("   - ${r.descripcion} (Serie: ${r.serie}) --> Stock: ${r.stock}\n")
+                            sb.append("   • ${r.descripcion} (ID: ${r.serie}) → Stock: ${r.stock ?: 0}\n")
                         }
                         sb.append("\n")
                     }
                 }
-                resultadoTexto = if (sb.isEmpty()) "No encontrado" else sb.toString()
+                resultadoTexto = if (sb.isEmpty()) "No se encontraron coincidencias en la nube." else sb.toString()
             },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 8.dp)
-        ) { Text("Buscar") }
+        ) {
+            Text("Buscar en todas las sucursales")
+        }
 
-        Text(resultadoTexto,
-            style = MaterialTheme.typography.bodyLarge, // Usa la configuración estándar del tema
-            modifier = Modifier.padding(top = 16.dp))
+        // 3. Mostrar el mensaje de error del ViewModel si existe (por ejemplo, fallo de internet)
+        viewModel.mensajeToast?.let { error ->
+            Text("Aviso: $error", color = MaterialTheme.colorScheme.error)
+            // Podrías llamar a viewModel.toastMostrado() aquí si usas Toasts
+        }
+
+        Card(
+            modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        ) {
+            Text(
+                resultadoTexto,
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.padding(16.dp)
+            )
+        }
     }
 }
